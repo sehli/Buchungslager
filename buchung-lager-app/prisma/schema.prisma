@@ -1,0 +1,52 @@
+// Prisma Schema für Buchungs- & Lagermanagement Software
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      String    @default("USER") // ADMIN, USER
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Material {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  category    String    // ROBOTIK, SOLAR, INDUSTRIE_4_0, SMART_HOME, VR, SONSTIGE
+  status      String    @default("AVAILABLE") // AVAILABLE, UNAVAILABLE, MAINTENANCE
+  location    String?
+  imageUrl    String?
+  quantity    Int       @default(1) // Gesamtbestand
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  materialId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  startDate  DateTime
+  endDate    DateTime
+  quantity   Int      @default(1) // Gebuchte Anzahl
+  purpose    String
+  notes      String?
+  status     String   @default("REQUESTED") // REQUESTED, APPROVED, REJECTED, CANCELLED
+  adminNotes String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

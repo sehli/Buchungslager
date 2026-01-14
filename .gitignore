@@ -41,3 +41,8 @@ yarn-error.log*
 
 # Testing
 coverage/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
